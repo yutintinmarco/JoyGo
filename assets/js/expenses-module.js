@@ -180,18 +180,26 @@ function mountExpensesHtml(root) {
         <h3><span class="expense-form-title-icon" aria-hidden="true">💸</span><span id="expenseFormModalTitle">完整新增支出</span></h3>
       </div>
       <form id="expenseForm" class="modal-body-scroll expense-form-body expense-native-form">
-        <section class="expense-native-section">
+        <div id="itineraryExpenseContext" class="itinerary-expense-context hidden" aria-live="polite">
+          <div class="itinerary-expense-context-copy">
+            <span>FROM ITINERARY</span>
+            <strong id="itineraryExpenseContextTitle"></strong>
+            <small id="itineraryExpenseContextMeta"></small>
+          </div>
+          <button type="button" id="itineraryExpenseMoreBtn" class="itinerary-expense-more-btn">更多資料</button>
+        </div>
+        <section class="expense-native-section" data-expense-section="basic">
           <div class="expense-native-section-label">基本資料</div>
           <div class="expense-native-group">
-            <label class="expense-native-row"><span>日期</span><input type="date" id="date" required /></label>
-            <label class="expense-native-row"><span>項目</span><input type="text" id="title" placeholder="Lunch / Taxi" required /></label>
-            <label class="expense-native-row"><span>金額</span><input type="number" id="amount" step="0.01" min="0" inputmode="decimal" placeholder="0.00" required /></label>
-            <label class="expense-native-row"><span>貨幣</span><select id="currency"><option value="HKD">HKD</option><option value="JPY">JPY</option><option value="CNY">CNY</option><option value="TWD">TWD</option><option value="KRW">KRW</option><option value="USD">USD</option></select></label>
-            <label class="expense-native-row"><span>付款人</span><select id="paidBy"></select></label>
+            <label class="expense-native-row" data-expense-field="date"><span>日期</span><input type="date" id="date" required /></label>
+            <label class="expense-native-row" data-expense-field="title"><span>項目</span><input type="text" id="title" placeholder="Lunch / Taxi" required /></label>
+            <label class="expense-native-row" data-expense-field="amount"><span>金額</span><input type="number" id="amount" step="0.01" min="0" inputmode="decimal" placeholder="0.00" required /></label>
+            <label class="expense-native-row" data-expense-field="currency"><span>貨幣</span><select id="currency"><option value="HKD">HKD</option><option value="JPY">JPY</option><option value="CNY">CNY</option><option value="TWD">TWD</option><option value="KRW">KRW</option><option value="USD">USD</option></select></label>
+            <label class="expense-native-row" data-expense-field="paidBy"><span>付款人</span><select id="paidBy"></select></label>
           </div>
         </section>
 
-        <section class="expense-native-section">
+        <section class="expense-native-section" data-expense-section="split">
           <div class="expense-native-section-label">分帳</div>
           <div class="expense-native-group">
             <div class="expense-native-stacked-row">
@@ -204,7 +212,7 @@ function mountExpensesHtml(root) {
           <p id="splitValidationMessage" class="validation-message"></p>
         </section>
 
-        <section class="expense-native-section">
+        <section class="expense-native-section" data-expense-section="other">
           <div class="expense-native-section-label">其他</div>
           <div class="expense-native-group">
             <label class="expense-native-row"><span>分類</span><select id="category"><option value="Food">Food</option><option value="Transport">Transport</option><option value="Hotel">Hotel</option><option value="Shopping">Shopping</option><option value="Ticket">Ticket</option><option value="Other">Other</option></select></label>
@@ -494,6 +502,11 @@ const splitConfig = document.getElementById("splitConfig");
 const splitValidationMessage = document.getElementById("splitValidationMessage");
 const categoryInput = document.getElementById("category");
 const noteInput = document.getElementById("note");
+const itineraryExpenseContext = document.getElementById("itineraryExpenseContext");
+const itineraryExpenseContextTitle = document.getElementById("itineraryExpenseContextTitle");
+const itineraryExpenseContextMeta = document.getElementById("itineraryExpenseContextMeta");
+const itineraryExpenseMoreBtn = document.getElementById("itineraryExpenseMoreBtn");
+let expenseEntryContext = null;
 const syncStatus = document.getElementById("syncStatus");
 const expenseList = document.getElementById("expenseList");
 const summary = document.getElementById("summary");
@@ -1961,10 +1974,61 @@ function setupExpenseSheetDrag(modal) {
   grabber.addEventListener("touchend", end, { passive: true });
 }
 
-function openExpenseFormModal(title = "完整新增支出") {
+function openExpenseFormModal(title = "完整新增支出", { focus = "title", preserveContext = false } = {}) {
+  if (!preserveContext) clearItineraryExpenseMode();
   if (expenseFormModalTitle) expenseFormModalTitle.textContent = title;
   openExpenseModal(expenseFormModal);
-  setTimeout(() => titleInput?.focus(), 80);
+  const target = focus === "amount" ? amountInput : titleInput;
+  setTimeout(() => target?.focus(), 80);
+}
+
+function clearItineraryExpenseMode() {
+  expenseEntryContext = null;
+  expenseFormModal?.classList.remove("is-itinerary-quick", "is-itinerary-quick-expanded");
+  itineraryExpenseContext?.classList.add("hidden");
+  if (itineraryExpenseMoreBtn) itineraryExpenseMoreBtn.textContent = "更多資料";
+}
+
+function setSelectIfAvailable(select, value) {
+  if (!select || !value) return false;
+  const wanted = String(value);
+  if (![...select.options].some(option => option.value === wanted)) return false;
+  select.value = wanted;
+  return true;
+}
+
+function applyItineraryExpensePrefill(prefill = {}) {
+  resetExpenseForm();
+  const title = String(prefill.title || "").trim() || "行程支出";
+  const isoDate = /^\d{4}-\d{2}-\d{2}$/.test(String(prefill.date || "").trim()) ? String(prefill.date).trim() : localDateISO();
+  const inferredCategory = String(prefill.category || "").trim() || inferCategoryFromTitle(title);
+  const prefs = loadQuickPrefs();
+
+  if (titleInput) titleInput.value = title;
+  if (dateInput) dateInput.value = isoDate;
+  if (categoryInput) categoryInput.value = [...categoryInput.options].some(option => option.value === inferredCategory) ? inferredCategory : "Other";
+  setSelectIfAvailable(currencyInput, prefs.currency || tripSettings.baseCurrency || "HKD");
+  if (!(prefs.paidBy && members.includes(prefs.paidBy) && setSelectIfAvailable(paidByInput, prefs.paidBy)) && members.length) setSelectIfAvailable(paidByInput, members[0]);
+  if (splitMethodInput) splitMethodInput.value = "equal";
+  Array.from(sharedByGroup?.querySelectorAll("input") || []).forEach(input => { input.checked = true; });
+  renderSplitConfig();
+
+  expenseEntryContext = {
+    source: prefill.source && typeof prefill.source === "object" ? { ...prefill.source } : null,
+    prefill: { ...prefill }
+  };
+  const categoryLabel = categoryInput?.value || inferredCategory || "Other";
+  const dayLabel = [String(prefill.dayLabel || "").trim(), String(prefill.dayDateLabel || "").trim()].filter(Boolean).join(" · ") || isoDate;
+  const timeLabel = String(prefill.time || "").trim();
+  const currencyLabel = currencyInput?.value || tripSettings.baseCurrency || "HKD";
+  if (itineraryExpenseContextTitle) itineraryExpenseContextTitle.textContent = title || "行程支出";
+  if (itineraryExpenseContextMeta) itineraryExpenseContextMeta.textContent = [categoryLabel, dayLabel, timeLabel, currencyLabel].filter(Boolean).join(" · ");
+  itineraryExpenseContext?.classList.remove("hidden");
+  expenseFormModal?.classList.add("is-itinerary-quick");
+  expenseFormModal?.classList.remove("is-itinerary-quick-expanded");
+  if (itineraryExpenseMoreBtn) itineraryExpenseMoreBtn.textContent = "更多資料";
+  if (submitBtn) submitBtn.textContent = "新增支出";
+  openExpenseFormModal("快速記支出", { focus: "amount", preserveContext: true });
 }
 
 function closeExpenseFormModal() {
@@ -2708,6 +2772,7 @@ function listenToActivityLogs() {
 
 
 function resetExpenseForm() {
+  clearItineraryExpenseMode();
   form.reset(); setToday();
   Array.from(sharedByGroup.querySelectorAll("input")).forEach(i => i.checked = true);
   editingExpenseId = null;
@@ -2950,6 +3015,7 @@ async function saveExpense(event) {
     splits: splitResult.splits,
     category: categoryInput.value,
     note: noteInput.value.trim(),
+    ...(expenseEntryContext?.source ? { source: { ...expenseEntryContext.source } } : {}),
     updatedBy: currentUser.uid,
     updatedByName: displayName,
     updatedAt: serverTimestamp()
@@ -3923,29 +3989,38 @@ async function recordSettlementPayment(item) {
 
   const note = prompt("備註，例如 FPS / Cash / Alipay，可留空：", "") || "";
 
-  const docRef = await addDoc(getSettlementsCollection(), {
-    settlementKey: item.settlementKey,
-    settlementPairKey: item.settlementPairKey,
-    from: item.from,
-    to: item.to,
-    settlementAmount: Number(item.settlementAmount),
-    balanceBeforePayment: Number(item.balanceAmount),
-    paidAmount,
-    amount: paidAmount,
-    currency: item.currency,
-    status: paidAmount >= item.balanceAmount ? "paid" : "partial",
-    note: note.trim(),
-    markedBy: currentUser.uid,
-    markedByName: getCurrentUserDisplayName(),
-    paidAt: serverTimestamp()
-  });
+  try {
+    const displayName = getCurrentUserDisplayName();
+    const docRef = await addDoc(getSettlementsCollection(), {
+      settlementKey: item.settlementKey,
+      settlementPairKey: item.settlementPairKey,
+      from: item.from,
+      to: item.to,
+      settlementAmount: Number(item.settlementAmount),
+      balanceBeforePayment: Number(item.balanceAmount),
+      paidAmount,
+      amount: paidAmount,
+      currency: item.currency,
+      status: paidAmount >= item.balanceAmount ? "paid" : "partial",
+      note: note.trim(),
+      createdBy: currentUser.uid,
+      createdByName: displayName,
+      createdAt: serverTimestamp(),
+      markedBy: currentUser.uid,
+      markedByName: displayName,
+      paidAt: serverTimestamp()
+    });
 
-  await logActivity("settlement_recorded", `${getCurrentUserDisplayName()} 記錄 ${item.from} paid ${item.to} ${item.currency} ${paidAmount.toFixed(2)}`, "settlement", docRef.id, {
-    from: item.from,
-    to: item.to,
-    paidAmount,
-    currency: item.currency
-  });
+    await logActivity("settlement_recorded", `${displayName} 記錄 ${item.from} paid ${item.to} ${item.currency} ${paidAmount.toFixed(2)}`, "settlement", docRef.id, {
+      from: item.from,
+      to: item.to,
+      paidAmount,
+      currency: item.currency
+    });
+  } catch (error) {
+    console.error("Record settlement payment failed:", error);
+    alert(error?.code === "permission-denied" ? "暫時未能記錄找數，請確認你仍然有呢個旅程嘅支出權限。" : "暫時未能記錄找數，請稍後再試。");
+  }
 }
 
 async function cancelSettlementPaid(settlementId) {
@@ -4732,23 +4807,36 @@ setupExpenseInnerTabs();
 expenseSettingsBack?.addEventListener("click", hideExpenseSettingsInline);
 document.getElementById("expenseManagementEntry")?.addEventListener("click",()=>openSettingModal("root"));
 
-function handleExpenseUiAction(action) {
+function handleExpenseUiAction(input) {
+  const intent = typeof input === "string" ? { action: input } : (input && typeof input === "object" ? input : {});
+  const action = String(intent.action || "");
   if (!action) return;
   window.__pendingExpenseUiAction = null;
   if (action === "add") {
     if (!assertTripOpen()) return;
     resetExpenseForm();
     openExpenseFormModal("完整新增支出");
+    return;
   }
-  if (action === "settings") openSettingModal("root");
+  if (action === "itinerary:add") {
+    if (!assertTripOpen()) return;
+    applyItineraryExpensePrefill(intent.prefill || {});
+    return;
+  }
+  if (action === "settings") { openSettingModal("root"); return; }
   if (action === "export:excel") { requestExpenseExcelExport(); return; }
   if (action.startsWith("setting:")) openSettingModal(action.slice(8));
 }
-window.addEventListener("expense-ui-action", event => handleExpenseUiAction(event?.detail?.action));
+window.addEventListener("expense-ui-action", event => handleExpenseUiAction(event?.detail));
 if (window.__pendingExpenseUiAction) {
   const pendingAction = window.__pendingExpenseUiAction;
   setTimeout(() => handleExpenseUiAction(pendingAction), 0);
 }
+
+if (itineraryExpenseMoreBtn) itineraryExpenseMoreBtn.addEventListener("click", () => {
+  const expanded = expenseFormModal?.classList.toggle("is-itinerary-quick-expanded");
+  itineraryExpenseMoreBtn.textContent = expanded ? "收起資料" : "更多資料";
+});
 
 if (openFullAddBtn) openFullAddBtn.addEventListener("click", () => {
   if (!assertTripOpen()) return;

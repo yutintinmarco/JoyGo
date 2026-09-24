@@ -14,7 +14,7 @@
   <link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com">
   <link rel="dns-prefetch" href="https://api.open-meteo.com">
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
-  <link rel="modulepreload" href="assets/js/trip-render-cache-service.js?release=8.0.13">
+  <link rel="modulepreload" href="assets/js/trip-render-cache-service.js?release=8.0.14">
   <title id="page-title">JoyGo 樂遊</title>
   <script>
   // v7.7.5.0 · Performance Lite. Memory only: no Firebase reads/writes, no
@@ -1415,6 +1415,28 @@ html.theme-dark .transit-route-map-status,html:not(.theme-light):not(.theme-dark
 }
 .detail-chevron svg { width: 15px; height: 15px; display: block; }
 .itinerary-item.expanded .detail-chevron { transform: rotate(180deg); color: var(--label-secondary); }
+/* v8.0.14 · Contextual Quick Expense lives in the expanded item header rather
+   than adding another large button to the inline action row. */
+.itinerary-expense-accessory {
+  display: none;
+  width: 44px;
+  height: 44px;
+  margin: -11px -4px -11px 0;
+  padding: 0;
+  flex: 0 0 44px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--label-secondary);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.itinerary-expense-accessory svg { width: 20px; height: 20px; display: block; }
+.itinerary-item.expanded .itinerary-expense-accessory { display: inline-flex; }
+.itinerary-expense-accessory:active { background: rgba(127,127,127,.10); color: var(--label-primary); }
+body.trip-edit-mode .itinerary-expense-accessory { display: none !important; }
 .inline-detail-shell {
   display: grid;
   grid-template-rows: 0fr;
@@ -1749,6 +1771,8 @@ html:not(.theme-light):not(.theme-dark) .inline-gallery-dot.active { background:
   color: var(--label-secondary);
   font-size: calc(12px * var(--font-scale));
   line-height: 1.58;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .inline-detail-body > div + div { margin-top: 5px; }
 .inline-detail-actions {
@@ -3807,7 +3831,7 @@ html:not(.theme-light):not(.theme-dark) .cloud-safety-strip{
 #snacks-view::after,
 #info-view::after,
 #profile-view::after{
-  content:"v8.0.13" !important;
+  content:"v8.0.14" !important;
   display:block !important;
   width:100%;
   box-sizing:border-box;
@@ -3828,7 +3852,7 @@ html:not(.theme-light):not(.theme-dark) .cloud-safety-strip{
   display:none !important;
 }
 body.expenses-view-active .expenses-module .expenses-app::after{
-  content:"v8.0.13" !important;
+  content:"v8.0.14" !important;
   display:block !important;
   width:100%;
   box-sizing:border-box;
@@ -4636,7 +4660,7 @@ html.theme-dark .snacks-library-count,html:not(.theme-light):not(.theme-dark) .s
 </style>
             <link rel="apple-touch-icon" href="assets/icon/trip_icon.png">
   <link rel="icon" type="image/png" href="assets/icon/trip_icon.png">
-  <link rel="manifest" href="manifest.json?release=8.0.13">
+  <link rel="manifest" href="manifest.json?release=8.0.14">
   <meta name="apple-mobile-web-app-title" content="JoyGo 樂遊">
   <!-- v7.7.1.2: expenses.css is 144KB and every rule is scoped under
        .expenses-module, yet it used to block the very first paint of the
@@ -4644,8 +4668,8 @@ html.theme-dark .snacks-library-count,html:not(.theme-light):not(.theme-dark) .s
        priority without blocking paint; ensureExpensesStylesheet() flips it to
        media="all" before the 支出 view is ever mounted, so the styling is
        byte-for-byte identical by the time anything expenses-related renders. -->
-  <link id="expenses-stylesheet" rel="stylesheet" href="assets/css/expenses.css?release=8.0.13" media="print">
-  <noscript><link rel="stylesheet" href="assets/css/expenses.css?release=8.0.13"></noscript>
+  <link id="expenses-stylesheet" rel="stylesheet" href="assets/css/expenses.css?release=8.0.14" media="print">
+  <noscript><link rel="stylesheet" href="assets/css/expenses.css?release=8.0.14"></noscript>
 
 <style id="booking-documents-v79191-style">
 /* Phase 3E · Booking Documents native hierarchy / viewer hardening.
@@ -5853,7 +5877,7 @@ dialog.booking-document-viewer.is-edge-swiping{
             <p>Your Journey, Perfectly Planned.</p>
           </div>
         </div>
-        <div class="profile-meta-row" style="border-top:0;padding-top:2px;"><span>目前版本</span><strong>v8.0.13</strong></div>
+        <div class="profile-meta-row" style="border-top:0;padding-top:2px;"><span>目前版本</span><strong>v8.0.14</strong></div>
         <div class="profile-meta-row"><span>資料架構</span><strong>Phase 2G.2</strong></div>
         <div class="profile-meta-row"><span>主要資料來源</span><strong id="app-data-source-label">Firebase / 本機快取</strong></div>
       </section>
@@ -6512,7 +6536,7 @@ dialog.booking-document-viewer.is-edge-swiping{
 </div>
 
 <script>
-const APP_VERSION = "8.0.13";
+const APP_VERSION = "8.0.14";
 const EXPENSES_MODULE_VERSION = APP_VERSION;
 window.APP_VERSION = APP_VERSION;
 let tripMapServicePromise=null,transitRouteServicePromise=null,tripEditServicePromise=null,airlineLogoServicePromise=null,tripDocumentServicePromise=null,tripMapController=null,tripMapScope="day",tripMapRenderEpoch=0,tripMapSelectedPoint=null;
@@ -7718,6 +7742,19 @@ function appendItineraryMediaManagementActions(container,item,gallery,dayId,item
   container.appendChild(actions);
   if(includeStatus){const status=document.createElement("div");status.className="inline-media-status";if(busy)status.textContent="正在本機解碼及壓縮相片…";else if(pending)status.textContent=mediaQueueStateCopy(pending,"相片");else if(!canEdit)status.textContent=currentTripGlobalLocked()?"旅程已全域鎖定，目前只可查看相片。":"目前為唯讀。";if(status.textContent)container.appendChild(status);}
   requestAnimationFrame(()=>refreshItineraryMediaControls(dayId,itemId,gallery));
+}
+
+function buildItineraryExpenseAccessory(day,item,dayId=""){
+  const itemId=String(item?.itemId||"").trim();
+  if(!itemId||tripEditSession)return null;
+  const button=document.createElement("button");
+  button.type="button";
+  button.className="itinerary-expense-accessory";
+  button.setAttribute("aria-label",`快速記支出：${item?.title||"行程項目"}`);
+  button.title="快速記支出";
+  button.innerHTML='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3.5h10a2 2 0 0 1 2 2v15l-2.2-1.35L14.4 20.5 12 19.15 9.6 20.5l-2.4-1.35L5 20.5v-15a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round"/><path d="M8.2 8h7.6M8.2 11.5h4.4M15.5 13.6v5M13 16.1h5" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/></svg>';
+  button.addEventListener("click",event=>{event.stopPropagation();openItineraryQuickExpense(day,item);});
+  return button;
 }
 
 function appendInlineDetails(itemEl,item,gallery,dayId=""){
@@ -10281,6 +10318,8 @@ function render(data,{includeSnacks=true}={}){
       summary.append(timeEl,iconEl,cw);
       let standaloneMediaSurface=null;
       if(hasInlineDetail){
+        const expenseAccessory=buildItineraryExpenseAccessory(day,item,dayId);
+        if(expenseAccessory)summary.appendChild(expenseAccessory);
         const chevron=document.createElement("div");chevron.className="detail-chevron";chevron.setAttribute("aria-hidden","true");chevron.innerHTML='<svg viewBox="0 0 20 20" fill="none"><path d="M5.5 7.5L10 12l4.5-4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         summary.appendChild(chevron);
       }else{
@@ -15859,10 +15898,39 @@ function initPhase2AccessContext(data){
     .catch(error=>console.error("Phase 2 trip services load error",error));
 }
 
-function dispatchExpenseUiAction(action){
+function itineraryExpensePrefill(day={},item={}){
+  const semanticKind=itineraryPresentationKind(item);
+  return {
+    title:String(item?.title||"").trim(),
+    date:String(day?.isoDate||day?.dateIso||"").trim(),
+    dayId:String(day?.dayId||"").trim(),
+    dayLabel:String(day?.label||"").trim(),
+    dayDateLabel:String(day?.date||"").trim(),
+    time:String(item?.time||"").trim(),
+    itemId:String(item?.itemId||"").trim(),
+    itemKind:semanticKind,
+    category:semanticKind==="transit"?"Transport":"",
+    source:{
+      type:"itinerary",
+      dayId:String(day?.dayId||"").trim(),
+      itemId:String(item?.itemId||"").trim(),
+      title:String(item?.title||"").trim()
+    }
+  };
+}
+function openItineraryQuickExpense(day,item){
+  if(tripEditSession)return;
+  const prefill=itineraryExpensePrefill(day,item);
+  if(!prefill.itemId)return;
+  setView("expenses",{restoreScroll:false});
+  dispatchExpenseUiAction({action:"itinerary:add",prefill});
+}
+function dispatchExpenseUiAction(intent){
+  const detail=typeof intent==="string"?{action:intent}:{...(intent||{})};
+  if(!detail.action)return;
   initExpensesViewSafe();
-  window.__pendingExpenseUiAction=action;
-  window.dispatchEvent(new CustomEvent("expense-ui-action",{detail:{action}}));
+  window.__pendingExpenseUiAction=detail;
+  window.dispatchEvent(new CustomEvent("expense-ui-action",{detail}));
 }
 
 async function startGoogleSignIn({preserveInvite=false,entryHandoff=false}={}){

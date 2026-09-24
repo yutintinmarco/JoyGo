@@ -5632,3 +5632,105 @@ html:not(.theme-light):not(.theme-dark) .expenses-module #expenseFormModal .expe
   border-color:rgba(255,255,255,.13) !important;
   color:#f5f5f7 !important;
 }
+
+/* ==========================================================================
+   v8.0.14 · Itinerary Quick Expense
+   The itinerary entry point reuses the existing Full Add form and write path.
+   Only the first presentation is compact; More Details reveals the same fields.
+   ========================================================================== */
+.expenses-module #expenseFormModal .itinerary-expense-context{
+  margin:2px 0 14px;
+  padding:13px 14px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  border:1px solid var(--expense-native-separator);
+  border-radius:17px;
+  background:var(--expense-native-group-bg);
+}
+.expenses-module #expenseFormModal .itinerary-expense-context.hidden{ display:none !important; }
+.expenses-module #expenseFormModal .itinerary-expense-context-copy{
+  min-width:0;
+  flex:1;
+  display:grid;
+  gap:2px;
+}
+.expenses-module #expenseFormModal .itinerary-expense-context-copy>span{
+  color:var(--expense-muted);
+  font-size:calc(9px * var(--font-scale));
+  font-weight:760;
+  letter-spacing:.05em;
+}
+.expenses-module #expenseFormModal .itinerary-expense-context-copy>strong{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:var(--expense-text);
+  font-size:calc(15px * var(--font-scale));
+  font-weight:780;
+}
+.expenses-module #expenseFormModal .itinerary-expense-context-copy>small{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:var(--expense-muted);
+  font-size:calc(10.5px * var(--font-scale));
+  font-weight:600;
+}
+.expenses-module #expenseFormModal .itinerary-expense-more-btn{
+  min-height:36px;
+  flex:0 0 auto;
+  padding:0 11px;
+  border:1px solid var(--expense-native-separator);
+  border-radius:11px;
+  background:rgba(118,118,128,.07);
+  color:var(--expense-text);
+  font:inherit;
+  font-size:calc(11px * var(--font-scale));
+  font-weight:720;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.expenses-module #expenseFormModal.is-itinerary-quick:not(.is-itinerary-quick-expanded) .expense-native-section[data-expense-section="basic"] .expense-native-section-label,
+.expenses-module #expenseFormModal.is-itinerary-quick:not(.is-itinerary-quick-expanded) .expense-native-row[data-expense-field="date"],
+.expenses-module #expenseFormModal.is-itinerary-quick:not(.is-itinerary-quick-expanded) .expense-native-row[data-expense-field="title"],
+.expenses-module #expenseFormModal.is-itinerary-quick:not(.is-itinerary-quick-expanded) .expense-native-row[data-expense-field="currency"],
+.expenses-module #expenseFormModal.is-itinerary-quick:not(.is-itinerary-quick-expanded) .expense-native-row[data-expense-field="paidBy"],
+.expenses-module #expenseFormModal.is-itinerary-quick:not(.is-itinerary-quick-expanded) .expense-native-section[data-expense-section="split"],
+.expenses-module #expenseFormModal.is-itinerary-quick:not(.is-itinerary-quick-expanded) .expense-native-section[data-expense-section="other"]{
+  display:none !important;
+}
+.expenses-module #expenseFormModal.is-itinerary-quick:not(.is-itinerary-quick-expanded) .expense-native-section[data-expense-section="basic"]{
+  margin:0;
+}
+.expenses-module #expenseFormModal.is-itinerary-quick:not(.is-itinerary-quick-expanded) .expense-native-row[data-expense-field="amount"]{
+  min-height:104px;
+  padding:13px 16px 14px;
+  grid-template-columns:1fr;
+  gap:1px !important;
+  align-items:start;
+  border-bottom:0;
+}
+.expenses-module #expenseFormModal.is-itinerary-quick:not(.is-itinerary-quick-expanded) .expense-native-row[data-expense-field="amount"]>span:first-child{
+  color:var(--expense-muted);
+  font-size:calc(10px * var(--font-scale));
+  font-weight:720;
+}
+.expenses-module #expenseFormModal.is-itinerary-quick:not(.is-itinerary-quick-expanded) .expense-native-row[data-expense-field="amount"] input{
+  min-height:62px !important;
+  padding:3px 0 0 !important;
+  font-size:max(32px,calc(34px * var(--font-scale))) !important;
+  font-weight:760 !important;
+  letter-spacing:-.025em;
+  text-align:left !important;
+  font-variant-numeric:tabular-nums;
+}
+.expenses-module #expenseFormModal.is-itinerary-quick:not(.is-itinerary-quick-expanded) .expense-native-form{
+  padding-top:8px !important;
+}
+html.theme-dark .expenses-module #expenseFormModal .itinerary-expense-more-btn,
+html:not(.theme-light):not(.theme-dark) .expenses-module #expenseFormModal .itinerary-expense-more-btn{
+  background:rgba(255,255,255,.07);
+  border-color:rgba(255,255,255,.11);
+}
+

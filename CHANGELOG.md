@@ -1,3 +1,18 @@
+# v8.0.14 — JoyGo 樂遊 · Travel Usability Update
+
+## What changed
+
+1. Fixed settlement recording: new `settlements` documents now include the existing Firestore audit fields `createdBy`, `createdByName` and `createdAt`, satisfying the unchanged Security Rule instead of failing with permission-denied. Added a clear user-facing failure message if a settlement write still cannot complete.
+2. Itinerary Detail text now preserves author-entered newlines and point-form formatting with `white-space: pre-wrap`, without introducing a Markdown parser or changing stored content.
+3. Added itinerary → Quick Expense: when an already-expandable itinerary card is expanded in View Mode, a subtle trailing receipt-plus accessory appears in the item header. It remains absent in Edit Mode and does not add another large button to the existing Maps / Web / Booking action row.
+4. Tapping the accessory switches to 支出 and opens the existing Add Expense sheet directly in a compact itinerary context. Title, itinerary date, inferred category, recent/default currency, payer and equal split are prefilled; the amount field receives focus. `更多資料` expands the exact same sheet back to the complete form.
+5. New expenses created from an itinerary carry a lightweight `source` reference (`type`, `dayId`, `itemId`, `title`) so future itinerary ↔ expense linking can be added without changing the expense engine.
+6. The Quick Expense path reuses the existing full-form validation and Firebase expense write logic; no second expense persistence path was introduced.
+7. iOS 27 top-edge blur was intentionally left unchanged pending a real-device screenshot. No Day Bar, Maps, Transit, Booking Documents, Backup, Delete, Firebase Rules or Functions architecture changed.
+8. Bumped app shell, manifest and Service Worker release identity to v8.0.14.
+
+---
+
 # v8.0.13 — JoyGo 樂遊 · Edit Mode Media Render Hotfix
 
 ## What changed
