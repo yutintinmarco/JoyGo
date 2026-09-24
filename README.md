@@ -4,9 +4,13 @@ JoyGo 樂遊 is a private travel companion PWA for itinerary planning, maps, tra
 
 ## Production release
 
-Current release: **v8.0.14**
+Current release: **v8.0.15**
 
 ## Latest release notes
+
+### v8.0.15
+
+UI polish after v8.0.14 real-device testing. Paid settlement history content now uses the same horizontal inset as the suggested settlement cards, including the cancel-record action. The itinerary Quick Expense context is reorganized into a stable three-level hierarchy: source label plus a lightweight More Details action, a fully readable wrapping itinerary title, and wrapping itinerary metadata. Expense calculations, settlement writes, Quick Expense save logic, Firebase configuration and protected travel UI remain unchanged.
 
 ### v8.0.14
 

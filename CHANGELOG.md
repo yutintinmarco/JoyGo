@@ -1,3 +1,16 @@
+# v8.0.15 — JoyGo 樂遊 · UI Polish
+
+## What changed
+
+1. Aligned paid settlement-history card content with the suggested settlement cards by restoring the intended horizontal inset for the payment summary, audit metadata, note and 「取消此紀錄」 action.
+2. Reworked the itinerary Quick Expense context card into a stable three-level hierarchy: `FROM ITINERARY` with a lightweight 「更多資料」 action, a fully readable itinerary title, and a separate metadata line.
+3. Removed the forced single-line ellipsis from Quick Expense itinerary title and metadata so useful prefilled context can wrap instead of disappearing on narrow iPhone layouts.
+4. Reduced 「更多資料」 from a large pill-like control to a secondary text action so it no longer competes with the itinerary information or amount field.
+5. This is a presentation-only polish release. Expense calculations, settlement persistence, Quick Expense save logic, Firebase Rules / Functions and protected travel UI are unchanged.
+6. Bumped app shell, manifest and Service Worker release identity to v8.0.15.
+
+---
+
 # v8.0.14 — JoyGo 樂遊 · Travel Usability Update
 
 ## What changed

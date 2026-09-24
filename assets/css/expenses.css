@@ -5734,3 +5734,70 @@ html:not(.theme-light):not(.theme-dark) .expenses-module #expenseFormModal .itin
   border-color:rgba(255,255,255,.11);
 }
 
+
+/* ==========================================================================
+   v8.0.15 · Settlement + Quick Expense UI polish
+   Pure presentation patch: align paid-history content with settlement cards and
+   give itinerary context its own hierarchy so information never competes with
+   the More Details action.
+   ========================================================================== */
+.expenses-module .settlement-item.paid-history-item{
+  padding:12px 12px 10px !important;
+}
+
+.expenses-module #expenseFormModal .itinerary-expense-context{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:
+    "label action"
+    "title title"
+    "meta meta";
+  align-items:center;
+  column-gap:12px;
+  row-gap:4px;
+  padding:13px 14px 14px;
+}
+.expenses-module #expenseFormModal .itinerary-expense-context-copy{
+  display:contents;
+}
+.expenses-module #expenseFormModal .itinerary-expense-context-copy>span{
+  grid-area:label;
+  min-width:0;
+}
+.expenses-module #expenseFormModal .itinerary-expense-context-copy>strong{
+  grid-area:title;
+  min-width:0;
+  overflow:visible;
+  text-overflow:clip;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  line-height:1.32;
+}
+.expenses-module #expenseFormModal .itinerary-expense-context-copy>small{
+  grid-area:meta;
+  min-width:0;
+  overflow:visible;
+  text-overflow:clip;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  line-height:1.38;
+}
+.expenses-module #expenseFormModal .itinerary-expense-more-btn{
+  grid-area:action;
+  align-self:center;
+  min-height:28px;
+  padding:2px 0 2px 8px;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:var(--expense-primary);
+  font-size:calc(10.8px * var(--font-scale));
+  font-weight:740;
+  white-space:nowrap;
+}
+html.theme-dark .expenses-module #expenseFormModal .itinerary-expense-more-btn,
+html:not(.theme-light):not(.theme-dark) .expenses-module #expenseFormModal .itinerary-expense-more-btn{
+  background:transparent;
+  border-color:transparent;
+  color:color-mix(in srgb,var(--expense-primary) 82%,#fff);
+}
