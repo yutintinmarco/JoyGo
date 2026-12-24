@@ -1,3 +1,13 @@
+# v8.0.16 — JoyGo 樂遊 · Invitation Reliability Hotfix
+
+1. Recipient inbox listens for Firestore metadata changes and never treats a cache-only or pending-write snapshot as confirmed. Errors, offline state and server-confirmed empty results are distinguishable; signed-in recipients can retry from the Access Lobby or My Trips.
+2. A dedicated invitation link listens to its exact invitation document independently of the email-filtered inbox query. Only server-confirmed pending records matching the signed-in email and assignable role are rendered. The existing authorization rules remain unchanged.
+3. The invite routing hint survives empty snapshots, errors and account mismatch; it is cleared only on explicit dismissal, acceptance or decline. Auth generation checks stop stale subscription callbacks after account changes. Network reconnect retries incomplete listeners.
+4. Owner/Admin pending invitations now offer a Copy Link action; the send confirmation explains that email delivery is not automatic. The accept/decline write path and Firebase Rules / Functions are unchanged.
+5. Bumped app shell, manifest and Service Worker identity to v8.0.16.
+
+---
+
 # v8.0.15 — JoyGo 樂遊 · UI Polish
 
 ## What changed
