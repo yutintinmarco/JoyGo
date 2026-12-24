@@ -36,12 +36,48 @@ export function subscribeTripPendingInvites(tripIdInput,callback){
   const q=query(collection(db,"tripInvites"),where("tripId","==",tripId));
   return onSnapshot(q,snap=>callback({status:"ready",invites:snap.docs.map(normalizeInvite).filter(x=>x.status==="pending").sort((a,b)=>timestampMs(b.createdAt)-timestampMs(a.createdAt))}),error=>callback({status:error?.code==="permission-denied"?"permission-denied":"error",invites:[],error}));
 }
-export function subscribeMyPendingInvites(userInput,callback){
+// Invite data is only displayed after the server confirms the current account.
+// The exact-document listener is independent of the inbox query and uses the
+// same existing Firestore recipient rule. It never reads a private Trip.
+export function subscribeMyPendingInvites(userInput,callback,{targetId:targetInput=""}={}){
   if(typeof callback!=="function")return()=>{};
-  const email=normalizeEmail(userInput?.email);if(!email){callback({status:"signed-out",invites:[]});return()=>{};}
-  callback({status:"loading",invites:[]});
-  const q=query(collection(db,"tripInvites"),where("emailLower","==",email));
-  return onSnapshot(q,snap=>callback({status:"ready",invites:snap.docs.map(normalizeInvite).filter(x=>x.status==="pending").sort((a,b)=>timestampMs(b.createdAt)-timestampMs(a.createdAt))}),error=>callback({status:error?.code==="permission-denied"?"permission-denied":"error",invites:[],error}));
+  const email=normalizeEmail(userInput?.email),targetId=clean(targetInput);
+  if(!userInput?.uid||!email){callback({status:"signed-out",invites:[],targetStatus:targetId?"loading":"none",serverConfirmed:false});return()=>{};}
+  let stopped=false,inbox={status:"loading",invites:[]},target={status:targetId?"loading":"none",invite:null};
+  const stops=[];
+  const pending=snap=>{
+    const invite=normalizeInvite(snap);
+    return invite.status==="pending"&&invite.emailLower===email&&ASSIGNABLE_ROLES.has(invite.role)?invite:null;
+  };
+  const confirmed=snap=>snap.metadata?.fromCache===false&&snap.metadata?.hasPendingWrites!==true;
+  const errorStatus=error=>String(error?.code||"").split("/").pop()==="permission-denied"?"permission-denied":"error";
+  function emit(){
+    if(stopped)return;
+    const rows=new Map(inbox.invites.map(invite=>[invite.inviteId,invite]));
+    // A server-confirmed direct result takes precedence over a stale list row.
+    if(targetId&&["ready","unavailable","permission-denied"].includes(target.status))rows.delete(targetId);
+    if(target.invite)rows.set(target.invite.inviteId,target.invite);
+    callback({status:inbox.status,invites:[...rows.values()].sort((a,b)=>timestampMs(b.createdAt)-timestampMs(a.createdAt)),
+      serverConfirmed:inbox.status==="ready",targetStatus:target.status,error:inbox.error||null,targetError:target.error||null});
+  }
+  function listen(ref,onNext,onError){
+    try{stops.push(onSnapshot(ref,{includeMetadataChanges:true},snap=>{if(!stopped)onNext(snap);},error=>{if(!stopped)onError(error);}));}
+    catch(error){if(!stopped)onError(error);}
+  }
+  emit();
+  listen(query(collection(db,"tripInvites"),where("emailLower","==",email)),snap=>{
+    inbox=confirmed(snap)?{status:"ready",invites:snap.docs.map(pending).filter(Boolean)}:{status:"checking",invites:[]};
+    emit();
+  },error=>{inbox={status:errorStatus(error),invites:[],error};emit();});
+  if(targetId){
+    if(!/^[A-Za-z0-9_-]{1,256}$/.test(targetId)){target={status:"unavailable",invite:null};emit();}
+    else listen(doc(db,"tripInvites",targetId),snap=>{
+      if(!confirmed(snap))target={status:"checking",invite:null};
+      else {const invite=snap.exists()?pending(snap):null;target={status:invite?"ready":"unavailable",invite};}
+      emit();
+    },error=>{target={status:errorStatus(error),invite:null,error};emit();});
+  }
+  return()=>{if(stopped)return;stopped=true;for(const stop of stops)stop();};
 }
 
 export async function createTripInvite(tripIdInput,emailInput,roleInput,{user:userInput=null}={}){

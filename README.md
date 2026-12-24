@@ -4,9 +4,13 @@ JoyGo 樂遊 is a private travel companion PWA for itinerary planning, maps, tra
 
 ## Production release
 
-Current release: **v8.0.15**
+Current release: **v8.0.16**
 
 ## Latest release notes
+
+### v8.0.16
+
+Invitation reliability hotfix. The recipient inbox distinguishes server-confirmed results from cache and errors, adds manual retry and reconnect recovery, and supports an exact-document listener for dedicated invite links. Owners/Admins can copy pending invitation links. Existing Firebase Rules, Functions and invite acceptance writes are unchanged.
 
 ### v8.0.15
 

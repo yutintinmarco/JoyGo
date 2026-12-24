@@ -14,7 +14,7 @@
   <link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com">
   <link rel="dns-prefetch" href="https://api.open-meteo.com">
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
-  <link rel="modulepreload" href="assets/js/trip-render-cache-service.js?release=8.0.15">
+  <link rel="modulepreload" href="assets/js/trip-render-cache-service.js?release=8.0.16">
   <title id="page-title">JoyGo 樂遊</title>
   <script>
   // v7.7.5.0 · Performance Lite. Memory only: no Firebase reads/writes, no
@@ -3381,10 +3381,14 @@ html:not(.theme-light):not(.theme-dark) .app-data-brand-icon-wrap{
   font-size:calc(10px * var(--font-scale));font-weight:760;text-align-last:center;
 }
 .trip-member-role-select:disabled{opacity:.62;}
-.trip-member-remove,.trip-member-cancel,.trip-invite-action{
+.trip-member-remove,.trip-member-cancel,.trip-invite-action,.trip-invite-retry,.trip-member-copy-link{
   border:0;border-radius:10px;min-height:29px;padding:5px 9px;font-size:calc(9.5px * var(--font-scale));font-weight:780;
 }
 .trip-member-remove,.trip-member-cancel{background:rgba(255,59,48,.10);color:#c8352d;}
+.trip-invite-retry,.trip-member-copy-link{background:rgba(0,122,255,.10);color:#1478d4;}
+.trip-invite-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.trip-invite-controls button{min-height:36px;}
+.trip-invite-controls button[hidden]{display:none!important;}
 .trip-member-card-title{display:grid;gap:3px;margin-bottom:12px;}
 .trip-member-card-title strong{font-size:calc(14px * var(--font-scale));color:var(--label-primary);}
 .trip-member-card-title small,.trip-member-role-help,.trip-member-inline-status{
@@ -3831,7 +3835,7 @@ html:not(.theme-light):not(.theme-dark) .cloud-safety-strip{
 #snacks-view::after,
 #info-view::after,
 #profile-view::after{
-  content:"v8.0.15" !important;
+  content:"v8.0.16" !important;
   display:block !important;
   width:100%;
   box-sizing:border-box;
@@ -3852,7 +3856,7 @@ html:not(.theme-light):not(.theme-dark) .cloud-safety-strip{
   display:none !important;
 }
 body.expenses-view-active .expenses-module .expenses-app::after{
-  content:"v8.0.15" !important;
+  content:"v8.0.16" !important;
   display:block !important;
   width:100%;
   box-sizing:border-box;
@@ -4660,7 +4664,7 @@ html.theme-dark .snacks-library-count,html:not(.theme-light):not(.theme-dark) .s
 </style>
             <link rel="apple-touch-icon" href="assets/icon/trip_icon.png">
   <link rel="icon" type="image/png" href="assets/icon/trip_icon.png">
-  <link rel="manifest" href="manifest.json?release=8.0.15">
+  <link rel="manifest" href="manifest.json?release=8.0.16">
   <meta name="apple-mobile-web-app-title" content="JoyGo 樂遊">
   <!-- v7.7.1.2: expenses.css is 144KB and every rule is scoped under
        .expenses-module, yet it used to block the very first paint of the
@@ -4668,8 +4672,8 @@ html.theme-dark .snacks-library-count,html:not(.theme-light):not(.theme-dark) .s
        priority without blocking paint; ensureExpensesStylesheet() flips it to
        media="all" before the 支出 view is ever mounted, so the styling is
        byte-for-byte identical by the time anything expenses-related renders. -->
-  <link id="expenses-stylesheet" rel="stylesheet" href="assets/css/expenses.css?release=8.0.15" media="print">
-  <noscript><link rel="stylesheet" href="assets/css/expenses.css?release=8.0.15"></noscript>
+  <link id="expenses-stylesheet" rel="stylesheet" href="assets/css/expenses.css?release=8.0.16" media="print">
+  <noscript><link rel="stylesheet" href="assets/css/expenses.css?release=8.0.16"></noscript>
 
 <style id="booking-documents-v79191-style">
 /* Phase 3E · Booking Documents native hierarchy / viewer hardening.
@@ -5083,8 +5087,9 @@ dialog.booking-document-viewer.is-edge-swiping{
     <section class="profile-card trip-invite-inbox-card" id="entry-invite-card" aria-label="旅程邀請" hidden>
       <div class="profile-inline-section-heading"><strong>旅程邀請</strong><span class="trip-library-count" id="entry-invite-count">0</span></div>
       <div class="trip-invite-inbox-list" id="entry-invite-list"></div>
-      <div class="trip-library-status" id="entry-invite-status">收到嘅旅程邀請會顯示喺呢度。</div>
-      <div class="app-entry-target-note" id="entry-invite-target-note" hidden></div>
+      <div class="trip-library-status" id="entry-invite-status" role="status">收到嘅旅程邀請會顯示喺呢度。</div>
+      <div class="app-entry-target-note" id="entry-invite-target-note" role="status" hidden></div>
+      <div class="trip-invite-controls"><button class="trip-invite-retry" type="button" id="entry-invite-retry">重新檢查邀請</button><button class="trip-invite-action is-decline" type="button" id="entry-invite-dismiss" hidden>返回我的旅程</button></div>
     </section>
 
     <section class="profile-card" id="entry-archive-card" aria-label="已封存旅程" hidden>
@@ -5331,7 +5336,8 @@ dialog.booking-document-viewer.is-edge-swiping{
       <section class="profile-card trip-invite-inbox-card" id="trip-invite-inbox-card" aria-label="旅程邀請" hidden>
         <div class="profile-inline-section-heading"><strong>旅程邀請</strong><span class="trip-library-count" id="trip-invite-inbox-count">0</span></div>
         <div class="trip-invite-inbox-list" id="trip-invite-inbox-list"></div>
-        <div class="trip-library-status" id="trip-invite-inbox-status">用同一個 Google email 登入後，收到嘅旅程邀請會顯示喺呢度。</div>
+        <div class="trip-library-status" id="trip-invite-inbox-status" role="status">用同一個 Google email 登入後，收到嘅旅程邀請會顯示喺呢度。</div>
+        <div class="trip-invite-controls"><button class="trip-invite-retry" type="button" id="trip-invite-inbox-retry">重新檢查邀請</button></div>
       </section>
 
       <section class="profile-card profile-trips-card" aria-label="旅程清單">
@@ -5877,7 +5883,7 @@ dialog.booking-document-viewer.is-edge-swiping{
             <p>Your Journey, Perfectly Planned.</p>
           </div>
         </div>
-        <div class="profile-meta-row" style="border-top:0;padding-top:2px;"><span>目前版本</span><strong>v8.0.15</strong></div>
+        <div class="profile-meta-row" style="border-top:0;padding-top:2px;"><span>目前版本</span><strong>v8.0.16</strong></div>
         <div class="profile-meta-row"><span>資料架構</span><strong>Phase 2G.2</strong></div>
         <div class="profile-meta-row"><span>主要資料來源</span><strong id="app-data-source-label">Firebase / 本機快取</strong></div>
       </section>
@@ -6536,7 +6542,7 @@ dialog.booking-document-viewer.is-edge-swiping{
 </div>
 
 <script>
-const APP_VERSION = "8.0.15";
+const APP_VERSION = "8.0.16";
 const EXPENSES_MODULE_VERSION = APP_VERSION;
 window.APP_VERSION = APP_VERSION;
 let tripMapServicePromise=null,transitRouteServicePromise=null,tripEditServicePromise=null,airlineLogoServicePromise=null,tripDocumentServicePromise=null,tripMapController=null,tripMapScope="day",tripMapRenderEpoch=0,tripMapSelectedPoint=null;
@@ -10794,6 +10800,7 @@ function initGlobalAuthSafe(){
         reconcileWarmRefreshIdentity(displayUser);
         renderProfileAuthState(displayUser);
         renderEntryAuthState(displayUser);
+        renderTripMemberInbox();
         renderProfileAccessState(window.__appTripAccess||currentProfileAccess);
         tripEditSyncHeader();
         refreshAppEntryState();
@@ -10808,6 +10815,7 @@ window.addEventListener("app-auth-state",event=>{
   reconcileWarmRefreshIdentity(window.__appAuthUser);
   renderProfileAuthState(window.__appAuthUser);
   renderEntryAuthState(window.__appAuthUser);
+  renderTripMemberInbox();
   renderProfileAccessState(window.__appTripAccess||currentProfileAccess);
   tripEditSyncHeader();
   refreshAppAdminEntitlement(window.__appAuthUser).catch(()=>{});
@@ -10949,19 +10957,24 @@ function entryInviteRowsMarkup(rows,{targetId=""}={}){
   </div>`).join("");
 }
 function renderEntryInvites(){
-  const card=document.getElementById("entry-invite-card"),list=document.getElementById("entry-invite-list"),count=document.getElementById("entry-invite-count"),status=document.getElementById("entry-invite-status"),targetNote=document.getElementById("entry-invite-target-note");
+  const card=document.getElementById("entry-invite-card"),list=document.getElementById("entry-invite-list"),count=document.getElementById("entry-invite-count"),status=document.getElementById("entry-invite-status"),targetNote=document.getElementById("entry-invite-target-note"),dismiss=document.getElementById("entry-invite-dismiss");
   if(!card||!list||!count||!status)return;
-  const rows=Array.isArray(tripMyPendingInvites)?[...tripMyPendingInvites]:[];
+  const sameAccount=tripInviteInboxMatchesAccount(),rows=sameAccount?[...tripMyPendingInvites]:[];
   const target=String(appEntryTargetInviteId||"").trim();
   rows.sort((a,b)=>(a.inviteId===target?-1:0)-(b.inviteId===target?-1:0));
-  const show=!!tripLibraryCurrentUser&&(rows.length>0||!!target);
-  card.hidden=!show;count.textContent=String(rows.length);list.innerHTML=entryInviteRowsMarkup(rows,{targetId:target});
-  if(rows.length)status.textContent="邀請綁定 Google email；加入後會直接進入你獲授權嘅 Firebase Trip。";
-  else status.textContent=target?"正在確認指定旅程邀請…":"暫時未有待接受邀請。";
+  card.hidden=!sameAccount;
+  count.textContent=rows.length||tripMyInviteState.serverConfirmed?String(rows.length):"…";
+  list.innerHTML=entryInviteRowsMarkup(rows,{targetId:target});
+  status.textContent=tripInviteInboxStatusText(rows);
+  if(dismiss)dismiss.hidden=!target;
   if(targetNote){
     const found=rows.some(invite=>invite.inviteId===target);
-    targetNote.hidden=!target||found||tripMyInviteState.status==="loading";
-    targetNote.textContent=target&&!found&&tripMyInviteState.status==="ready"?"指定邀請可能已接受、已取消，或者唔屬於目前登入嘅 Google 帳戶。":"";
+    targetNote.hidden=!target||found;
+    const targetStatus=tripMyInviteState.targetStatus;
+    targetNote.textContent=targetStatus==="unavailable"||targetStatus==="permission-denied"
+      ?"未能確認指定邀請：可能已接受、已取消，或者唔屬於目前登入嘅 Google 帳戶。請核對上方 email，或聯絡邀請人。"
+      :targetStatus==="error"?"指定邀請讀取失敗。請重新檢查邀請。"
+      :navigator.onLine===false?"目前離線，重新連線後先可以確認指定邀請。":"正在向伺服器確認指定旅程邀請…";
   }
 }
 function entryWorkspaceVisualReady(service){
@@ -11028,10 +11041,10 @@ function applyAppEntryState(nextState){
     if(heroCaption)heroCaption.textContent="完成安全確認後會自動進入你可使用嘅 Workspace。";
   }
   else if(appEntryState==="lobby"){
-    const targeted=!!appEntryTargetInviteId&&tripMyPendingInvites.some(invite=>invite.inviteId===appEntryTargetInviteId);
+    const targeted=!!appEntryTargetInviteId;
     const archivedCount=(tripLibraryCloudState.trips||[]).filter(trip=>trip?.archived===true).length;
-    const lobbyTitle=targeted?"收到旅程邀請":(archivedCount?"旅程已封存":"暫時未有旅程");
-    const lobbySubtitle=targeted?"確認邀請後會直接進入指定旅程。":(archivedCount?"你仍然保留旅程存取權；由下方還原後可以重新進入 Workspace。":"收到旅程邀請後可以喺呢度加入；未獲授權前唔會顯示 Trip workspace。");
+    const lobbyTitle=targeted?"確認旅程邀請":(archivedCount?"旅程已封存":"暫時未有旅程");
+    const lobbySubtitle=targeted?"請用邀請人指定嘅 Google email 登入；接受後會進入指定旅程。":(archivedCount?"你仍然保留旅程存取權；由下方還原後可以重新進入 Workspace。":"收到旅程邀請後可以喺呢度加入；未獲授權前唔會顯示 Trip workspace。");
     const lobbyPill=targeted?"待確認":(archivedCount?"個人封存":"等待邀請");
     if(title)title.textContent=lobbyTitle;
     if(subtitle)subtitle.textContent=lobbySubtitle;
@@ -11069,16 +11082,12 @@ async function refreshAppEntryState(){
   if(!service){try{service=await getAppEntryService();}catch(error){console.error("Entry service",error);applyAppEntryState("error");return;}}
   const online=navigator.onLine!==false,user=window.__appAuthUser||null;
   let next=service.deriveAppEntryState?.({authResolved:appEntryAuthResolved,user,access:window.__appTripAccess||currentProfileAccess||null,catalog:tripLibraryCloudState||null,online})||"pending";
-  if(user?.uid&&appEntryTargetInviteId){
-    const targetPending=tripMyPendingInvites.some(invite=>invite.inviteId===appEntryTargetInviteId);
-    if(targetPending)next="lobby";
-    else if(["idle","loading"].includes(String(tripMyInviteState.status||"idle")))next="resolving";
-    else if(tripMyInviteState.status==="ready"){
-      // The deep link no longer points to a pending invite for this account.
-      // Clear only the routing hint; normal membership/catalog rules decide the
-      // workspace from here without leaking any private Trip information.
-      service.clearInviteFromLocation?.({keepTrip:true});appEntryTargetInviteId="";
-    }
+  if(appEntryAuthResolved&&user?.uid&&appEntryTargetInviteId){
+    // Keep the invite routing hint until the recipient explicitly finishes or
+    // dismisses it. An empty/cache/error event must never silently clear it.
+    next="lobby";
+  }else if(appEntryAuthResolved&&user?.uid&&next==="resolving"&&tripInviteInboxMatchesAccount()&&tripMyPendingInvites.length){
+    next="lobby";
   }
   const resumeLatched=!appEntryTargetInviteId&&appEntryResumeLatchMatchesVisible();
   const switchHandoff=!appEntryTargetInviteId&&appEntryTripSwitchHandoffKeepsWorkspace();
@@ -13920,12 +13929,14 @@ let tripMemberStopMyInvites=null;
 let tripMemberRows=[];
 let tripMemberPendingRows=[];
 let tripMyPendingInvites=[];
-let tripMyInviteState={status:"idle",invites:[]};
+let tripMyInviteState={status:"idle",invites:[],serverConfirmed:false,targetStatus:"none"};
+let tripMyInviteGeneration=0;
+let tripMyInviteOwner=null;
 let tripMemberInviteRole="member";
 let tripMemberPageTripId="";
 
 function getTripMemberService(){
-  if(!tripMemberServicePromise)tripMemberServicePromise=import(`./assets/js/trip-member-service.js?release=${APP_VERSION}`);
+  if(!tripMemberServicePromise)tripMemberServicePromise=import(`./assets/js/trip-member-service.js?release=${APP_VERSION}`).catch(error=>{tripMemberServicePromise=null;throw error;});
   return tripMemberServicePromise;
 }
 function tripMemberEsc(value){return escapeHtmlText(value);}
@@ -13950,31 +13961,73 @@ function tripMemberRoleOptions(actorRole,currentRole){
 function currentTripMemberAccess(){return window.__appTripAccess||currentProfileAccess||{};}
 function currentTripMemberId(){return String(tripLibrarySummary?.tripId||window.__activeTripId||"").trim();}
 
+function tripInviteIdentityMatches(a,b){
+  return !!a?.uid&&a.uid===b?.uid&&String(a.email||"").trim().toLowerCase()===String(b?.email||"").trim().toLowerCase();
+}
+function tripInviteInboxMatchesAccount(){
+  return tripInviteIdentityMatches(tripMyInviteOwner,tripLibraryCurrentUser)&&tripInviteIdentityMatches(tripMyInviteOwner,window.__appAuthUser);
+}
+function tripInviteInboxStatusText(rows){
+  if(navigator.onLine===false)return "目前離線，重新連線後先可以確認及接受邀請。";
+  const status=tripMyInviteState.status;
+  if(status==="permission-denied")return rows.length?"普通邀請清單未能通過權限檢查；已確認嘅專屬邀請仍可處理。":"邀請清單未能通過權限檢查。請核對 Google email，重新檢查，或請邀請人傳送專屬連結。";
+  if(status==="error")return rows.length?"普通邀請清單讀取失敗；已確認嘅專屬邀請仍可處理。":"暫時未能讀取邀請清單。請重新檢查或使用邀請人傳送嘅專屬連結。";
+  if(status==="signed-out")return "請使用有 email 嘅 Google 帳戶登入。";
+  if(status!=="ready"||!tripMyInviteState.serverConfirmed)return "正在向伺服器確認邀請清單；暫時未確認有冇其他邀請。如等候太耐，可重新檢查。";
+  return rows.length?"邀請綁定 Google email；加入後會出現喺你嘅 Firebase 旅程清單。":"伺服器已確認暫時未有待接受邀請。";
+}
 function renderTripMemberInbox(){
   const card=document.getElementById("trip-invite-inbox-card"),list=document.getElementById("trip-invite-inbox-list"),
         count=document.getElementById("trip-invite-inbox-count"),status=document.getElementById("trip-invite-inbox-status");
   if(!card||!list||!count||!status)return;
-  const rows=Array.isArray(tripMyPendingInvites)?tripMyPendingInvites:[];
-  card.hidden=!tripLibraryCurrentUser||rows.length===0;
-  count.textContent=String(rows.length);
-  if(!rows.length){list.innerHTML="";return;}
+  const sameAccount=tripInviteInboxMatchesAccount(),rows=sameAccount?tripMyPendingInvites:[];
+  card.hidden=!sameAccount;
+  count.textContent=rows.length||tripMyInviteState.serverConfirmed?String(rows.length):"…";
   list.innerHTML=entryInviteRowsMarkup(rows);
-  status.textContent="邀請綁定 Google email；加入後呢個 Trip 會自動出現喺 Firebase 旅程清單。";
+  status.textContent=tripInviteInboxStatusText(rows);
 }
 function stopMyTripInviteSubscription(){
+  ++tripMyInviteGeneration;
   if(tripMemberStopMyInvites){tripMemberStopMyInvites();tripMemberStopMyInvites=null;}
 }
 async function restartMyTripInviteSubscription(user){
-  stopMyTripInviteSubscription();tripMyPendingInvites=[];tripMyInviteState={status:user?"loading":"signed-out",invites:[]};renderTripMemberInbox();renderEntryInvites();
-  if(!user?.uid||!user?.email)return;
+  stopMyTripInviteSubscription();
+  const generation=tripMyInviteGeneration,targetId=String(appEntryTargetInviteId||"").trim();
+  tripMyInviteOwner=user?.uid?{uid:user.uid,email:user.email||""}:null;
+  tripMyPendingInvites=[];tripMyInviteState={status:user?.uid&&user?.email?"loading":"signed-out",invites:[],serverConfirmed:false,targetStatus:targetId?"loading":"none"};
+  renderTripMemberInbox();renderEntryInvites();
+  if(!user?.uid||!user?.email){refreshAppEntryState();return;}
+  const current=()=>generation===tripMyInviteGeneration&&tripInviteIdentityMatches(tripMyInviteOwner,tripLibraryCurrentUser);
   try{
     const service=await getTripMemberService();
-    tripMemberStopMyInvites=service.subscribeMyPendingInvites(user,state=>{
-      tripMyInviteState=state||{status:"ready",invites:[]};
-      tripMyPendingInvites=state?.invites||[];renderTripMemberInbox();renderEntryInvites();refreshAppEntryState();
-    });
-  }catch(error){tripMyInviteState={status:"error",invites:[],error};console.warn("Trip invite inbox",error);renderEntryInvites();}
+    if(!current())return;
+    const stop=service.subscribeMyPendingInvites(user,state=>{
+      if(!current())return;
+      tripMyInviteState=state||{status:"error",invites:[],serverConfirmed:false,targetStatus:targetId?"error":"none"};
+      tripMyPendingInvites=tripMyInviteState.invites||[];renderTripMemberInbox();renderEntryInvites();refreshAppEntryState();
+    },{targetId});
+    if(current())tripMemberStopMyInvites=stop;else stop();
+  }catch(error){
+    if(!current())return;
+    tripMyInviteState={status:"error",invites:[],error,serverConfirmed:false,targetStatus:targetId?"error":"none"};
+    console.warn("Trip invite inbox",error);renderTripMemberInbox();renderEntryInvites();refreshAppEntryState();
+  }
 }
+function retryMyTripInvites(){
+  if(tripInviteIdentityMatches(tripLibraryCurrentUser,window.__appAuthUser))return restartMyTripInviteSubscription(tripLibraryCurrentUser);
+}
+function reconnectMyTripInvites(){
+  if(navigator.onLine===false)return;
+  if(tripMyInviteState.status!=="ready"||["loading","checking","error","permission-denied"].includes(tripMyInviteState.targetStatus))return retryMyTripInvites();
+}
+async function dismissTargetTripInvite(){
+  const entry=await getAppEntryService();
+  entry.clearInviteFromLocation?.({keepTrip:true});appEntryTargetInviteId="";
+  retryMyTripInvites();refreshAppEntryState();
+}
+document.getElementById("entry-invite-retry")?.addEventListener("click",retryMyTripInvites);
+document.getElementById("trip-invite-inbox-retry")?.addEventListener("click",retryMyTripInvites);
+document.getElementById("entry-invite-dismiss")?.addEventListener("click",()=>dismissTargetTripInvite().catch(error=>console.warn("Dismiss invite",error)));
 
 function stopTripMemberPageSubscriptions(){
   if(tripMemberStopMembers){tripMemberStopMembers();tripMemberStopMembers=null;}
@@ -14029,7 +14082,7 @@ function renderTripMemberPage(){
         <small>等待對方用同一 Google email 加入</small>
         <span class="trip-member-meta"><span class="trip-member-role-pill">${tripMemberEsc(tripLibraryRoleLabel(invite.role)||invite.role)}</span></span>
       </span>
-      <span class="trip-member-side"><button class="trip-member-cancel" type="button" data-member-cancel-invite="${tripMemberEsc(invite.inviteId)}">取消</button></span>
+      <span class="trip-member-side"><button class="trip-member-copy-link" type="button" data-member-copy-invite="${tripMemberEsc(invite.inviteId)}">複製連結</button><button class="trip-member-cancel" type="button" data-member-cancel-invite="${tripMemberEsc(invite.inviteId)}">取消</button></span>
     </div>`).join("");
   }
 }
@@ -14075,7 +14128,7 @@ document.getElementById("trip-member-send-invite")?.addEventListener("click",asy
   try{
     const service=await getTripMemberService();
     const result=await service.createTripInvite(currentTripMemberId(),input.value,tripMemberInviteRole,{user:tripLibraryCurrentUser});
-    input.value="";if(status)status.textContent=`已邀請 ${result.email} 成為 ${tripLibraryRoleLabel(result.role)}。`;
+    input.value="";if(status)status.textContent=`已邀請 ${result.email} 成為 ${tripLibraryRoleLabel(result.role)}。請喺待接受邀請複製連結，再傳送畀對方；系統唔會自動寄電郵。`;
   }catch(error){if(status){status.classList.add("is-error");status.textContent=tripMemberFriendlyError(error);}}
   finally{button.disabled=false;}
 });
@@ -14094,7 +14147,24 @@ document.getElementById("trip-member-list")?.addEventListener("click",async even
   try{const service=await getTripMemberService();await service.removeTripMember(currentTripMemberId(),uid,{user:tripLibraryCurrentUser});}
   catch(error){alert(tripMemberFriendlyError(error));button.disabled=false;}
 });
+function tripInviteShareUrl(inviteId){
+  const url=new URL("./",window.location.href);
+  url.searchParams.set("invite",inviteId);
+  return url.href;
+}
 document.getElementById("trip-member-pending-list")?.addEventListener("click",async event=>{
+  const copy=event.target.closest?.("[data-member-copy-invite]");
+  if(copy){
+    const inviteId=copy.dataset.memberCopyInvite;
+    if(!tripMemberPendingRows.some(row=>row.inviteId===inviteId))return;
+    const url=tripInviteShareUrl(inviteId);
+    try{
+      if(!navigator.clipboard?.writeText)throw Error("Clipboard unavailable");
+      await navigator.clipboard.writeText(url);
+      copy.textContent="已複製";setTimeout(()=>{copy.textContent="複製連結";},2000);
+    }catch(error){window.prompt("請複製邀請連結，再傳送畀對方：",url);}
+    return;
+  }
   const button=event.target.closest?.("[data-member-cancel-invite]");if(!button)return;
   button.disabled=true;
   try{const service=await getTripMemberService();await service.cancelTripInvite(button.dataset.memberCancelInvite,{user:tripLibraryCurrentUser});}
@@ -14240,7 +14310,7 @@ async function routeAcceptedInviteToWorkspace(result,inviteId){
     const {session}=await getTripLoaderServices();
     appEntryForcedTripId=String(result.tripId||"");session.setActiveTripId(result.tripId);updateTripUrl(result.tripId);
     const entry=await getAppEntryService();entry.clearInviteFromLocation?.({keepTrip:true});
-    appEntryTargetInviteId="";applyAppEntryState("resolving");
+    appEntryTargetInviteId="";retryMyTripInvites();applyAppEntryState("resolving");
     restartActiveTripCatalog();
     bootstrapVerifiedFirebaseTrip(result.tripId,tripLibraryCurrentUser).catch(error=>console.warn("Invite Trip bootstrap",error));
   }catch(error){console.warn("Invite workspace route",error);}
@@ -14248,7 +14318,10 @@ async function routeAcceptedInviteToWorkspace(result,inviteId){
 async function handleTripInviteAction(event){
   const accept=event.target.closest?.("[data-trip-invite-accept]"),decline=event.target.closest?.("[data-trip-invite-decline]");
   const button=accept||decline;if(!button)return;
-  const inviteId=accept?.dataset.tripInviteAccept||decline?.dataset.tripInviteDecline;button.disabled=true;
+  const inviteId=accept?.dataset.tripInviteAccept||decline?.dataset.tripInviteDecline;
+  if(!tripInviteInboxMatchesAccount()||!tripMyPendingInvites.some(invite=>invite.inviteId===inviteId))return;
+  if(navigator.onLine===false){alert("目前離線，請重新連線後再處理邀請。");return;}
+  button.disabled=true;
   try{
     const service=await getTripMemberService();
     if(accept){
@@ -14259,7 +14332,7 @@ async function handleTripInviteAction(event){
       appProgressFinish({title:"已加入旅程",detail:document.body.classList.contains("app-entry-gated")?"正在開啟你啱啱加入嘅旅程。":"旅程已加入「我的旅程」及 Trip Switcher。"});
     }else{
       await service.declineTripInvite(inviteId,{user:tripLibraryCurrentUser});
-      if(String(appEntryTargetInviteId||"")===String(inviteId||"")){const entry=await getAppEntryService();entry.clearInviteFromLocation?.({keepTrip:true});appEntryTargetInviteId="";}
+      if(String(appEntryTargetInviteId||"")===String(inviteId||""))await dismissTargetTripInvite();
     }
   }catch(error){
     if(accept)appProgressFail(tripMemberFriendlyError(error));else alert(tripMemberFriendlyError(error));
@@ -15959,8 +16032,8 @@ document.getElementById("profile-signout-btn")?.addEventListener("click",signOut
 document.getElementById("entry-signout-btn")?.addEventListener("click",signOutTravelUser);
 document.getElementById("entry-import-btn")?.addEventListener("pointerdown",()=>warmTripImportDependencies(),{passive:true});
 document.getElementById("entry-import-btn")?.addEventListener("click",()=>{warmTripImportDependencies();tripImportFile?.click();});
-window.addEventListener("online",()=>{refreshAppEntryState();schedulePendingPermanentDeleteResume(window.__appAuthUser);},{passive:true});
-window.addEventListener("offline",()=>refreshAppEntryState(),{passive:true});
+window.addEventListener("online",()=>{reconnectMyTripInvites();renderTripMemberInbox();refreshAppEntryState();schedulePendingPermanentDeleteResume(window.__appAuthUser);},{passive:true});
+window.addEventListener("offline",()=>{renderTripMemberInbox();refreshAppEntryState();},{passive:true});
 
 document.querySelectorAll("[data-global-setting]").forEach(button=>{
   button.addEventListener("click",()=>dispatchExpenseUiAction(`setting:${button.dataset.globalSetting}`));
